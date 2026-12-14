@@ -13,6 +13,50 @@ model User {
   name      String
   email     String   @unique
   password  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model Company {
+  id           Int           @id @default(autoincrement())
+  name         String
+  sites        Site[]
+  staffRoles   StaffRole[]
+  itemVariants ItemVariant[]
+}
+
+model ItemVariant {
+  id        Int     @id @default(autoincrement())
+  itemCode  String
+  name      String
+  companyId Int
+  company   Company @relation(fields: [companyId], references: [id])
+
+  @@unique([companyId, itemCode])
+}
+
+model StaffRole {
+  id        Int     @id @default(autoincrement())
+  name      String
+  companyId Int
+  company   Company @relation(fields: [companyId], references: [id])
+
+  @@unique([companyId, name])
+}
+
+model Site {
+  id        Int        @id @default(autoincrement())
+  name      String
+  companyId Int
+  company   Company    @relation(fields: [companyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  locations Location[]
+
+  @@index([companyId], map: "Site_companyId_idx_33acc5ed")
+}
+
+model Location {
+  id     Int    @id @default(autoincrement())
+  name   String
+  siteId Int
+  site   Site   @relation(fields: [siteId], references: [id])
 }

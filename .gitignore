@@ -25,3 +25,6 @@ Thumbs.db
 
 # Generated Prisma client
 backend/src/generated/
+
+# Temporary backup files
+*.backup
