@@ -60,3 +60,6 @@ model Location {
   siteId Int
   site   Site   @relation(fields: [siteId], references: [id])
 }
+
+
+//hello toufique
