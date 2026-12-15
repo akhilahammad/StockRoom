@@ -1,7 +1,7 @@
 
 import express from "express";
 import dotenv from "dotenv";
-import prisma from "./config/database";
+import prisma from "./config/database.js";
 
 dotenv.config();
 
