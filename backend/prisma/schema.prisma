@@ -60,7 +60,3 @@ model Location {
   siteId Int
   site   Site   @relation(fields: [siteId], references: [id])
 }
-
-
-//added the new branch toufique 
-//addded new branch by toufique
