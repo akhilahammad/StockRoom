@@ -253,5 +253,3 @@ The design must support the following acceptance requirements:
 This design establishes a company-scoped inventory architecture with an immutable movement ledger.
 
 It provides the foundation for reliable stock calculations, serial-level tracking, controlled transfers, stock count approvals, and client-specific inventory workflows.
-
-**Document Status:** Proposed for Task 4 design review and approval.
