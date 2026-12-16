@@ -1,0 +1,4 @@
+git fetch origin
+git merge origin/main
+
+//added redis host and port to .env file
