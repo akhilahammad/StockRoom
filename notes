@@ -1,4 +1,4 @@
 git fetch origin
 git merge origin/main
 
-//added
+//added the redis connection to the backend .env file and removed the commented out lines
