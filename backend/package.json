@@ -2,6 +2,7 @@
   "name": "stockroom-backend",
   "version": "1.0.0",
   "description": "StockRoom Node.js and Express backend",
+  "type": "module",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
@@ -20,8 +21,11 @@
     "@prisma/orm-target-postgres": "^8.0.0-rc.28",
     "@prisma/orm-toolchain": "^8.0.0-rc.28",
     "@types/pg": "^8.23.1",
+    "bullmq": "^6.7.15",
+    "docker": "^1.0.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "ioredis": "^6.2.0",
     "pg": "^8.23.1",
     "temporal-polyfill": "^1.0.9"
   },
