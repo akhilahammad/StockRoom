@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d57b759c6826380fb995b80fed55d465c96d06cc4872e45f71a42436800ef816'>;
+  StorageHashBase<'bd75acfa356664df21449ed2b6af6392c4871671a19a51aaec00df3926f0baaa'>;
 export type ExecutionHash =
-  ExecutionHashBase<'ca1db206ab948980eb4c846b0b2f2d095ac266f988fc0a5039aa7a1b40945695'>;
+  ExecutionHashBase<'565ba914ff6798f2c00fd13b7a4d7ab0a17d17f33e3ea33bf5b075b974a032aa'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -270,7 +270,26 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
   : Encoded;
 type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 
-type FieldTypeOverrides = {};
+type FieldTypeOverrides = {
+  readonly public: {
+    readonly models: {
+      readonly ImportBatch: {
+        readonly status: {
+          readonly output:
+            'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'COMPLETED_WITH_ERRORS' | 'FAILED';
+          readonly input:
+            'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'COMPLETED_WITH_ERRORS' | 'FAILED';
+        };
+      };
+      readonly ImportRow: {
+        readonly status: {
+          readonly output: 'PENDING' | 'LOADED' | 'CORRECTED' | 'SKIPPED';
+          readonly input: 'PENDING' | 'LOADED' | 'CORRECTED' | 'SKIPPED';
+        };
+      };
+    };
+  };
+};
 export type FieldOutputTypes = FieldTypesFromDomain<
   ContractBase['domain']['namespaces'],
   CodecTypes,
@@ -287,7 +306,22 @@ export type FieldInputTypes = FieldTypesFromDomain<
   'input',
   ContractBase['storage']['namespaces']
 >;
-type ColumnTypeOverrides = {};
+type ColumnTypeOverrides = {
+  readonly public: {
+    readonly ImportBatch: {
+      readonly status: {
+        readonly output: 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'COMPLETED_WITH_ERRORS' | 'FAILED';
+        readonly input: 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'COMPLETED_WITH_ERRORS' | 'FAILED';
+      };
+    };
+    readonly ImportRow: {
+      readonly status: {
+        readonly output: 'PENDING' | 'LOADED' | 'CORRECTED' | 'SKIPPED';
+        readonly input: 'PENDING' | 'LOADED' | 'CORRECTED' | 'SKIPPED';
+      };
+    };
+  };
+};
 export type StorageColumnTypes = ColumnTypesFromStorage<
   ContractBase['storage'],
   CodecTypes,
@@ -307,10 +341,44 @@ export namespace Models {
   export type public_Company = {
     id: FieldOutputTypes['public']['Company']['id'];
     name: FieldOutputTypes['public']['Company']['name'];
+    imports: public_ImportBatch[];
     itemVariants: public_ItemVariant[];
     sites: public_Site[];
     staffRoles: public_StaffRole[];
-    readonly [RelationKeys]?: 'itemVariants' | 'sites' | 'staffRoles';
+    readonly [RelationKeys]?: 'imports' | 'itemVariants' | 'sites' | 'staffRoles';
+  };
+  export type public_ImportBatch = {
+    companyId: FieldOutputTypes['public']['ImportBatch']['companyId'];
+    completedAt: FieldOutputTypes['public']['ImportBatch']['completedAt'];
+    correctedRows: FieldOutputTypes['public']['ImportBatch']['correctedRows'];
+    createdAt: FieldOutputTypes['public']['ImportBatch']['createdAt'];
+    fileHash: FieldOutputTypes['public']['ImportBatch']['fileHash'];
+    fileName: FieldOutputTypes['public']['ImportBatch']['fileName'];
+    id: FieldOutputTypes['public']['ImportBatch']['id'];
+    loadedRows: FieldOutputTypes['public']['ImportBatch']['loadedRows'];
+    skippedRows: FieldOutputTypes['public']['ImportBatch']['skippedRows'];
+    status: FieldOutputTypes['public']['ImportBatch']['status'];
+    storageKey: FieldOutputTypes['public']['ImportBatch']['storageKey'];
+    totalRows: FieldOutputTypes['public']['ImportBatch']['totalRows'];
+    uploadedById: FieldOutputTypes['public']['ImportBatch']['uploadedById'];
+    company: public_Company;
+    rows: public_ImportRow[];
+    uploadedBy: public_User;
+    readonly [RelationKeys]?: 'company' | 'rows' | 'uploadedBy';
+  };
+  export type public_ImportRow = {
+    correctionDetails: FieldOutputTypes['public']['ImportRow']['correctionDetails'];
+    id: FieldOutputTypes['public']['ImportRow']['id'];
+    importBatchId: FieldOutputTypes['public']['ImportRow']['importBatchId'];
+    normalizedData: FieldOutputTypes['public']['ImportRow']['normalizedData'];
+    processedAt: FieldOutputTypes['public']['ImportRow']['processedAt'];
+    rawData: FieldOutputTypes['public']['ImportRow']['rawData'];
+    sheetName: FieldOutputTypes['public']['ImportRow']['sheetName'];
+    skipReason: FieldOutputTypes['public']['ImportRow']['skipReason'];
+    sourceRowNumber: FieldOutputTypes['public']['ImportRow']['sourceRowNumber'];
+    status: FieldOutputTypes['public']['ImportRow']['status'];
+    importBatch: public_ImportBatch;
+    readonly [RelationKeys]?: 'importBatch';
   };
   export type public_ItemVariant = {
     companyId: FieldOutputTypes['public']['ItemVariant']['companyId'];
@@ -349,13 +417,16 @@ export namespace Models {
     name: FieldOutputTypes['public']['User']['name'];
     password: FieldOutputTypes['public']['User']['password'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
-    readonly [RelationKeys]?: never;
+    importsUploaded: public_ImportBatch[];
+    readonly [RelationKeys]?: 'importsUploaded';
   };
 }
 
 export declare const models: {
   public: {
     Company: Models.public_Company;
+    ImportBatch: Models.public_ImportBatch;
+    ImportRow: Models.public_ImportRow;
     ItemVariant: Models.public_ItemVariant;
     Location: Models.public_Location;
     Site: Models.public_Site;
@@ -405,6 +476,258 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly ImportBatch: {
+              columns: {
+                readonly companyId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly completedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly correctedRows: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly fileHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly fileName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly loadedRows: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly skippedRows: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'QUEUED'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'ImportBatchStatus' };
+                  readonly many: false;
+                };
+                readonly storageKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly totalRows: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly uploadedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ImportBatch_companyId_fileHash_key';
+                  readonly columns: readonly ['companyId', 'fileHash'];
+                  readonly unique: true;
+                },
+                {
+                  readonly name: 'ImportBatch_companyId_status_idx';
+                  readonly columns: readonly ['companyId', 'status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ImportBatch';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Company';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ImportBatch';
+                    readonly columns: readonly ['uploadedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ImportRow: {
+              columns: {
+                readonly correctionDetails: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly importBatchId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly normalizedData: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly processedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly rawData: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sheetName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly skipReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sourceRowNumber: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'PENDING'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'ImportRowStatus' };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ImportRow_importBatchId_sourceRowNumber_key';
+                  readonly columns: readonly ['importBatchId', 'sourceRowNumber'];
+                  readonly unique: true;
+                },
+                {
+                  readonly name: 'ImportRow_importBatchId_status_idx';
+                  readonly columns: readonly ['importBatchId', 'status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ImportRow';
+                    readonly columns: readonly ['importBatchId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ImportBatch';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly ItemVariant: {
               columns: {
@@ -660,6 +983,22 @@ type ContractBase = Omit<
               foreignKeys: readonly [];
             };
           };
+          readonly valueSet: {
+            readonly ImportBatchStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'QUEUED',
+                'PROCESSING',
+                'COMPLETED',
+                'COMPLETED_WITH_ERRORS',
+                'FAILED',
+              ];
+            };
+            readonly ImportRowStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'LOADED', 'CORRECTED', 'SKIPPED'];
+            };
+          };
         };
       };
     };
@@ -671,6 +1010,11 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly Company: { readonly namespace: 'public' & NamespaceId; readonly model: 'Company' };
+    readonly ImportBatch: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ImportBatch';
+    };
+    readonly ImportRow: { readonly namespace: 'public' & NamespaceId; readonly model: 'ImportRow' };
     readonly ItemVariant: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ItemVariant';
@@ -696,6 +1040,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly imports: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ImportBatch';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
               readonly itemVariants: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -733,6 +1088,209 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
+              };
+            };
+          };
+          readonly ImportBatch: {
+            readonly fields: {
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly completedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly correctedRows: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly fileHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fileName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly loadedRows: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly skippedRows: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'ImportBatchStatus' };
+                };
+              };
+              readonly storageKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly totalRows: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly uploadedById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly rows: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ImportRow';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['importBatchId'];
+                };
+              };
+              readonly uploadedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['uploadedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ImportBatch';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly companyId: { readonly column: 'companyId' };
+                readonly completedAt: { readonly column: 'completedAt' };
+                readonly correctedRows: { readonly column: 'correctedRows' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly fileHash: { readonly column: 'fileHash' };
+                readonly fileName: { readonly column: 'fileName' };
+                readonly id: { readonly column: 'id' };
+                readonly loadedRows: { readonly column: 'loadedRows' };
+                readonly skippedRows: { readonly column: 'skippedRows' };
+                readonly status: { readonly column: 'status' };
+                readonly storageKey: { readonly column: 'storageKey' };
+                readonly totalRows: { readonly column: 'totalRows' };
+                readonly uploadedById: { readonly column: 'uploadedById' };
+              };
+            };
+          };
+          readonly ImportRow: {
+            readonly fields: {
+              readonly correctionDetails: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly importBatchId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly normalizedData: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly processedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly rawData: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly sheetName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly skipReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceRowNumber: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'ImportRowStatus' };
+                };
+              };
+            };
+            readonly relations: {
+              readonly importBatch: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ImportBatch';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['importBatchId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ImportRow';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly correctionDetails: { readonly column: 'correctionDetails' };
+                readonly id: { readonly column: 'id' };
+                readonly importBatchId: { readonly column: 'importBatchId' };
+                readonly normalizedData: { readonly column: 'normalizedData' };
+                readonly processedAt: { readonly column: 'processedAt' };
+                readonly rawData: { readonly column: 'rawData' };
+                readonly sheetName: { readonly column: 'sheetName' };
+                readonly skipReason: { readonly column: 'skipReason' };
+                readonly sourceRowNumber: { readonly column: 'sourceRowNumber' };
+                readonly status: { readonly column: 'status' };
               };
             };
           };
@@ -940,7 +1498,19 @@ type ContractBase = Omit<
                 };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly importsUploaded: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ImportBatch';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['uploadedById'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'User';
               readonly namespaceId: 'public';
@@ -985,6 +1555,18 @@ type ContractBase = Omit<
     readonly executionHash: ExecutionHash;
     readonly mutations: {
       readonly defaults: readonly [
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ImportBatch';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
         {
           readonly onCreate: {
             readonly id: 'timestampNow';

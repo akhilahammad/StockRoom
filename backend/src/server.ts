@@ -1,9 +1,6 @@
 
 import express from "express";
-import dotenv from "dotenv";
-import prisma from "./config/database";
-
-dotenv.config();
+import prisma from "./config/database.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -26,7 +23,9 @@ app.get("/health", (req, res) => {
 // Database health check
 app.get("/health/database", async (req, res) => {
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    await prisma.query(
+      prisma.raw.sql`SELECT 1 AS result`.returnsRow({ result: "pg/int4@1" }).build()
+    );
 
     res.json({
       status: "OK",

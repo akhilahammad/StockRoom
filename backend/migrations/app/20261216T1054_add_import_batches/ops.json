@@ -1,0 +1,492 @@
+[
+  {
+    "id": "createNativeEnumType.ImportBatchStatus",
+    "label": "Create enum type \"ImportBatchStatus\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "ImportBatchStatus"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"ImportBatchStatus\"",
+        "sql": "CREATE TYPE \"public\".\"ImportBatchStatus\" AS ENUM ('QUEUED', 'PROCESSING', 'COMPLETED', 'COMPLETED_WITH_ERRORS', 'FAILED')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.ImportRowStatus",
+    "label": "Create enum type \"ImportRowStatus\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "ImportRowStatus"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"ImportRowStatus\"",
+        "sql": "CREATE TYPE \"public\".\"ImportRowStatus\" AS ENUM ('PENDING', 'LOADED', 'CORRECTED', 'SKIPPED')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.ImportBatch",
+    "label": "Create table \"ImportBatch\"",
+    "summary": "Creates table \"ImportBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ImportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ImportBatch\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ImportBatch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ImportBatch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ImportBatch\"",
+        "sql": "CREATE TABLE \"public\".\"ImportBatch\" (\n  \"companyId\" int4 NOT NULL,\n  \"completedAt\" timestamptz(3),\n  \"correctedRows\" int4 DEFAULT 0 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"fileHash\" text NOT NULL,\n  \"fileName\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"loadedRows\" int4 DEFAULT 0 NOT NULL,\n  \"skippedRows\" int4 DEFAULT 0 NOT NULL,\n  \"status\" \"ImportBatchStatus\" DEFAULT 'QUEUED'::\"ImportBatchStatus\" NOT NULL,\n  \"storageKey\" text NOT NULL,\n  \"totalRows\" int4 DEFAULT 0 NOT NULL,\n  \"uploadedById\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ImportBatch\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ImportBatch\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ImportBatch\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ImportRow",
+    "label": "Create table \"ImportRow\"",
+    "summary": "Creates table \"ImportRow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ImportRow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ImportRow\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ImportRow\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ImportRow\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ImportRow\"",
+        "sql": "CREATE TABLE \"public\".\"ImportRow\" (\n  \"correctionDetails\" jsonb,\n  \"id\" SERIAL NOT NULL,\n  \"importBatchId\" int4 NOT NULL,\n  \"normalizedData\" jsonb,\n  \"processedAt\" timestamptz(3),\n  \"rawData\" jsonb NOT NULL,\n  \"sheetName\" text,\n  \"skipReason\" text,\n  \"sourceRowNumber\" int4 NOT NULL,\n  \"status\" \"ImportRowStatus\" DEFAULT 'PENDING'::\"ImportRowStatus\" NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ImportRow\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ImportRow\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ImportRow\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.ImportBatch.ImportBatch_companyId_fileHash_key",
+    "label": "Create index \"ImportBatch_companyId_fileHash_key\" on \"ImportBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ImportBatch_companyId_fileHash_key",
+        "table": "ImportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ImportBatch_companyId_fileHash_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ImportBatch_companyId_fileHash_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ImportBatch_companyId_fileHash_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ImportBatch_companyId_fileHash_key\"",
+        "sql": "CREATE UNIQUE INDEX \"ImportBatch_companyId_fileHash_key\" ON \"public\".\"ImportBatch\" (\"companyId\", \"fileHash\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ImportBatch_companyId_fileHash_key\" exists on \"ImportBatch\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ImportBatch_companyId_fileHash_key\"",
+          "i",
+          "I",
+          "\"public\".\"ImportBatch\"",
+          "btree",
+          "[\"companyId\",\"fileHash\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ImportBatch.ImportBatch_companyId_status_idx",
+    "label": "Create index \"ImportBatch_companyId_status_idx\" on \"ImportBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ImportBatch_companyId_status_idx",
+        "table": "ImportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ImportBatch_companyId_status_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ImportBatch_companyId_status_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ImportBatch_companyId_status_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ImportBatch_companyId_status_idx\"",
+        "sql": "CREATE INDEX \"ImportBatch_companyId_status_idx\" ON \"public\".\"ImportBatch\" (\"companyId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ImportBatch_companyId_status_idx\" exists on \"ImportBatch\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ImportBatch_companyId_status_idx\"",
+          "i",
+          "I",
+          "\"public\".\"ImportBatch\"",
+          "btree",
+          "[\"companyId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ImportRow.ImportRow_importBatchId_sourceRowNumber_key",
+    "label": "Create index \"ImportRow_importBatchId_sourceRowNumber_key\" on \"ImportRow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ImportRow_importBatchId_sourceRowNumber_key",
+        "table": "ImportRow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ImportRow_importBatchId_sourceRowNumber_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ImportRow_importBatchId_sourceRowNumber_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ImportRow_importBatchId_sourceRowNumber_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ImportRow_importBatchId_sourceRowNumber_key\"",
+        "sql": "CREATE UNIQUE INDEX \"ImportRow_importBatchId_sourceRowNumber_key\" ON \"public\".\"ImportRow\" (\"importBatchId\", \"sourceRowNumber\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ImportRow_importBatchId_sourceRowNumber_key\" exists on \"ImportRow\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ImportRow_importBatchId_sourceRowNumber_key\"",
+          "i",
+          "I",
+          "\"public\".\"ImportRow\"",
+          "btree",
+          "[\"importBatchId\",\"sourceRowNumber\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ImportRow.ImportRow_importBatchId_status_idx",
+    "label": "Create index \"ImportRow_importBatchId_status_idx\" on \"ImportRow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ImportRow_importBatchId_status_idx",
+        "table": "ImportRow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ImportRow_importBatchId_status_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ImportRow_importBatchId_status_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ImportRow_importBatchId_status_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ImportRow_importBatchId_status_idx\"",
+        "sql": "CREATE INDEX \"ImportRow_importBatchId_status_idx\" ON \"public\".\"ImportRow\" (\"importBatchId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ImportRow_importBatchId_status_idx\" exists on \"ImportRow\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ImportRow_importBatchId_status_idx\"",
+          "i",
+          "I",
+          "\"public\".\"ImportRow\"",
+          "btree",
+          "[\"importBatchId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ImportBatch.ImportBatch_companyId_fkey",
+    "label": "Add foreign key \"ImportBatch_companyId_fkey\" on \"ImportBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ImportBatch_companyId_fkey",
+        "table": "ImportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ImportBatch_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ImportBatch_companyId_fkey",
+          "public",
+          "\"public\".\"ImportBatch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ImportBatch_companyId_fkey\" on \"ImportBatch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ImportBatch_companyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ImportBatch\"\nADD CONSTRAINT \"ImportBatch_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"public\".\"Company\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ImportBatch_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ImportBatch_companyId_fkey",
+          "public",
+          "\"public\".\"ImportBatch\"",
+          "f",
+          "[\"companyId\"]",
+          "\"public\".\"Company\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ImportBatch.ImportBatch_uploadedById_fkey",
+    "label": "Add foreign key \"ImportBatch_uploadedById_fkey\" on \"ImportBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ImportBatch_uploadedById_fkey",
+        "table": "ImportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ImportBatch_uploadedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ImportBatch_uploadedById_fkey",
+          "public",
+          "\"public\".\"ImportBatch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ImportBatch_uploadedById_fkey\" on \"ImportBatch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ImportBatch_uploadedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ImportBatch\"\nADD CONSTRAINT \"ImportBatch_uploadedById_fkey\"\nFOREIGN KEY (\"uploadedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ImportBatch_uploadedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ImportBatch_uploadedById_fkey",
+          "public",
+          "\"public\".\"ImportBatch\"",
+          "f",
+          "[\"uploadedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ImportRow.ImportRow_importBatchId_fkey",
+    "label": "Add foreign key \"ImportRow_importBatchId_fkey\" on \"ImportRow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ImportRow_importBatchId_fkey",
+        "table": "ImportRow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ImportRow_importBatchId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ImportRow_importBatchId_fkey",
+          "public",
+          "\"public\".\"ImportRow\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ImportRow_importBatchId_fkey\" on \"ImportRow\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ImportRow_importBatchId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ImportRow\"\nADD CONSTRAINT \"ImportRow_importBatchId_fkey\"\nFOREIGN KEY (\"importBatchId\")\nREFERENCES \"public\".\"ImportBatch\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ImportRow_importBatchId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ImportRow_importBatchId_fkey",
+          "public",
+          "\"public\".\"ImportRow\"",
+          "f",
+          "[\"importBatchId\"]",
+          "\"public\".\"ImportBatch\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  }
+]
