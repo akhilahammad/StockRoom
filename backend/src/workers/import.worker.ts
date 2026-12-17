@@ -128,7 +128,7 @@ async function processImportJob(
     await generateImportReport(
       workbook.rows,
       results,
-      
+      reportPath
     );
 
     // 5. Prepare row report records.

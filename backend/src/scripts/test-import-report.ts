@@ -28,10 +28,10 @@ async function main() {
 
     console.log("Generating row-by-row report...");
 
-    const reportPath = await generateImportReport(
-      workbook.rows,
-      results
-
+    const reportPath = path.join(
+      process.cwd(),
+      "reports",
+      `import-report-${Date.now()}.xlsx`
     );
 
     console.log("\nImport report generated successfully!");

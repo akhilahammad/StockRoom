@@ -4,3 +4,9 @@ git merge origin/main
 //added the redis connection to the backend .env file and removed 
 
 npx tsx src/scripts/check-import-queue.ts
+
+
+PostgreSQL console run :
+docker exec -it stockroom-postgres psql -U stockroom -d stockroom
+
+
