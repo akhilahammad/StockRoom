@@ -2,3 +2,4 @@ node_modules/
 dist/
 .env
 /backend/tmp/
+.env.example
