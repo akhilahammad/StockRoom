@@ -3,3 +3,4 @@ dist/
 .env
 /backend/tmp/
 .env.example
+/tmp/
