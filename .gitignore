@@ -10,6 +10,8 @@ build/
 .env
 .env.*
 !.env.example
+.env.local
+.env.example
 
 # Logs
 *.log
