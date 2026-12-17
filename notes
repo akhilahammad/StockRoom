@@ -2,3 +2,5 @@ git fetch origin
 git merge origin/main
 
 //added the redis connection to the backend .env file and removed 
+
+npx tsx src/scripts/check-import-queue.ts
