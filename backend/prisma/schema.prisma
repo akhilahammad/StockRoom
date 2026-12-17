@@ -84,14 +84,14 @@ model ImportBatch {
   id           Int               @id @default(autoincrement())
   companyId    Int
   uploadedById Int
-
+ 
   company      Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
   uploadedBy   User              @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
 
   fileName     String
   fileHash     String
   storageKey   String
-
+  reportStorageKey String?
   status       ImportBatchStatus @default(QUEUED)
 
   totalRows    Int               @default(0)
@@ -120,6 +120,8 @@ model ImportRow {
   rawData            Json
   normalizedData     Json?
   status             ImportRowStatus @default(PENDING)
+  warningDetails     Json?
+serialReconciliationRequired Boolean @default(false)
 
   correctionDetails  Json?
   skipReason         String?

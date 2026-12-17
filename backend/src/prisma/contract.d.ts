@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'bd75acfa356664df21449ed2b6af6392c4871671a19a51aaec00df3926f0baaa'>;
+  StorageHashBase<'5c07d7e02f0d034c1b67c35ac833848a1bbb0cdf535d3a7ecb7d9ecd1ba641aa'>;
 export type ExecutionHash =
   ExecutionHashBase<'565ba914ff6798f2c00fd13b7a4d7ab0a17d17f33e3ea33bf5b075b974a032aa'>;
 export type ProfileHash =
@@ -356,6 +356,7 @@ export namespace Models {
     fileName: FieldOutputTypes['public']['ImportBatch']['fileName'];
     id: FieldOutputTypes['public']['ImportBatch']['id'];
     loadedRows: FieldOutputTypes['public']['ImportBatch']['loadedRows'];
+    reportStorageKey: FieldOutputTypes['public']['ImportBatch']['reportStorageKey'];
     skippedRows: FieldOutputTypes['public']['ImportBatch']['skippedRows'];
     status: FieldOutputTypes['public']['ImportBatch']['status'];
     storageKey: FieldOutputTypes['public']['ImportBatch']['storageKey'];
@@ -373,10 +374,12 @@ export namespace Models {
     normalizedData: FieldOutputTypes['public']['ImportRow']['normalizedData'];
     processedAt: FieldOutputTypes['public']['ImportRow']['processedAt'];
     rawData: FieldOutputTypes['public']['ImportRow']['rawData'];
+    serialReconciliationRequired: FieldOutputTypes['public']['ImportRow']['serialReconciliationRequired'];
     sheetName: FieldOutputTypes['public']['ImportRow']['sheetName'];
     skipReason: FieldOutputTypes['public']['ImportRow']['skipReason'];
     sourceRowNumber: FieldOutputTypes['public']['ImportRow']['sourceRowNumber'];
     status: FieldOutputTypes['public']['ImportRow']['status'];
+    warningDetails: FieldOutputTypes['public']['ImportRow']['warningDetails'];
     importBatch: public_ImportBatch;
     readonly [RelationKeys]?: 'importBatch';
   };
@@ -542,6 +545,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly reportStorageKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly skippedRows: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -670,6 +679,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly serialReconciliationRequired: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
                 readonly sheetName: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -697,6 +716,12 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'pg/enum@1', 'PENDING'>;
                   };
                   readonly typeParams: { readonly typeName: 'ImportRowStatus' };
+                  readonly many: false;
+                };
+                readonly warningDetails: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -1133,6 +1158,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly reportStorageKey: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly skippedRows: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1204,6 +1233,7 @@ type ContractBase = Omit<
                 readonly fileName: { readonly column: 'fileName' };
                 readonly id: { readonly column: 'id' };
                 readonly loadedRows: { readonly column: 'loadedRows' };
+                readonly reportStorageKey: { readonly column: 'reportStorageKey' };
                 readonly skippedRows: { readonly column: 'skippedRows' };
                 readonly status: { readonly column: 'status' };
                 readonly storageKey: { readonly column: 'storageKey' };
@@ -1242,6 +1272,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
               };
+              readonly serialReconciliationRequired: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly sheetName: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1261,6 +1295,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/enum@1';
                   readonly typeParams: { readonly typeName: 'ImportRowStatus' };
                 };
+              };
+              readonly warningDetails: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
               };
             };
             readonly relations: {
@@ -1287,10 +1325,14 @@ type ContractBase = Omit<
                 readonly normalizedData: { readonly column: 'normalizedData' };
                 readonly processedAt: { readonly column: 'processedAt' };
                 readonly rawData: { readonly column: 'rawData' };
+                readonly serialReconciliationRequired: {
+                  readonly column: 'serialReconciliationRequired';
+                };
                 readonly sheetName: { readonly column: 'sheetName' };
                 readonly skipReason: { readonly column: 'skipReason' };
                 readonly sourceRowNumber: { readonly column: 'sourceRowNumber' };
                 readonly status: { readonly column: 'status' };
+                readonly warningDetails: { readonly column: 'warningDetails' };
               };
             };
           };
