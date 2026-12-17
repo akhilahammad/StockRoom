@@ -14,6 +14,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@andreeewill/exceljs": "^6.0.2",
     "@prisma/client": "^6.19.3",
     "@prisma/orm-family-sql": "^8.0.0-rc.28",
     "@prisma/orm-framework": "^8.0.0-rc.28",

@@ -5,8 +5,10 @@ export interface ImportJobData {
   importBatchId: number;
 }
 
+export const IMPORT_QUEUE_NAME = "stockroom-data-import";
+
 export const importQueue = new Queue<ImportJobData>(
-  "stockroom-data-import",
+  IMPORT_QUEUE_NAME,
   {
     connection: workerRedisConnection,
 

@@ -197,6 +197,13 @@
                   "kind": "scalar"
                 }
               },
+              "reportStorageKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "skippedRows": {
                 "nullable": false,
                 "type": {
@@ -311,6 +318,9 @@
                 "loadedRows": {
                   "column": "loadedRows"
                 },
+                "reportStorageKey": {
+                  "column": "reportStorageKey"
+                },
                 "skippedRows": {
                   "column": "skippedRows"
                 },
@@ -378,6 +388,13 @@
                   "kind": "scalar"
                 }
               },
+              "serialReconciliationRequired": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "sheetName": {
                 "nullable": true,
                 "type": {
@@ -407,6 +424,13 @@
                   "typeParams": {
                     "typeName": "ImportRowStatus"
                   }
+                }
+              },
+              "warningDetails": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
                 }
               }
             },
@@ -448,6 +472,9 @@
                 "rawData": {
                   "column": "rawData"
                 },
+                "serialReconciliationRequired": {
+                  "column": "serialReconciliationRequired"
+                },
                 "sheetName": {
                   "column": "sheetName"
                 },
@@ -459,6 +486,9 @@
                 },
                 "status": {
                   "column": "status"
+                },
+                "warningDetails": {
+                  "column": "warningDetails"
                 }
               },
               "namespaceId": "public",
@@ -937,6 +967,11 @@
                   },
                   "nullable": false
                 },
+                "reportStorageKey": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "skippedRows": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1089,6 +1124,15 @@
                   "dataType": "pg/jsonb",
                   "nullable": false
                 },
+                "serialReconciliationRequired": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "sheetName": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1121,6 +1165,11 @@
                     "namespaceId": "public",
                     "plane": "storage"
                   }
+                },
+                "warningDetails": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -1500,7 +1549,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "bd75acfa356664df21449ed2b6af6392c4871671a19a51aaec00df3926f0baaa"
+    "storageHash": "5c07d7e02f0d034c1b67c35ac833848a1bbb0cdf535d3a7ecb7d9ecd1ba641aa"
   },
   "execution": {
     "executionHash": "565ba914ff6798f2c00fd13b7a4d7ab0a17d17f33e3ea33bf5b075b974a032aa",
