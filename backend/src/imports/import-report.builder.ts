@@ -9,6 +9,7 @@ import { ParsedStockRow } from "./stock-row.types.js";
 export async function generateImportReport(
   sourceRows: ParsedStockRow[],
   results: ValidatedStockRow[],
+  outputPath: string,
 ): Promise<string> {
   if (sourceRows.length !== results.length) {
     throw new Error(
@@ -166,11 +167,6 @@ export async function generateImportReport(
     }
   });
 
-const outputPath = path.join(
-  process.cwd(),
-  "reports",
-  `import-report-${Date.now()}.xlsx`
-);
 const outputDirectory = path.dirname(outputPath);
 
 await mkdir(outputDirectory, { recursive: true });

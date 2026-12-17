@@ -30,3 +30,5 @@ backend/src/generated/
 
 # Temporary backup files
 *.backup
+/backend/tmp/
+/ZD_STOCK_EXPORT_19NOV.xlsx

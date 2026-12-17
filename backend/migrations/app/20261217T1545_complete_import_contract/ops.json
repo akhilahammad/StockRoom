@@ -1,0 +1,192 @@
+[
+  {
+    "id": "column.public.ImportBatch.reportStorageKey",
+    "label": "Add column \"reportStorageKey\" to \"ImportBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reportStorageKey",
+        "table": "ImportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reportStorageKey\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ImportBatch",
+          "reportStorageKey"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"reportStorageKey\" on \"ImportBatch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reportStorageKey\"",
+        "sql": "ALTER TABLE \"public\".\"ImportBatch\" ADD COLUMN \"reportStorageKey\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reportStorageKey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ImportBatch",
+          "reportStorageKey"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"reportStorageKey\" on \"ImportBatch\""
+        }
+      },
+      {
+        "description": "verify column \"reportStorageKey\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ImportBatch",
+          "reportStorageKey",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ImportRow.serialReconciliationRequired",
+    "label": "Add column \"serialReconciliationRequired\" to \"ImportRow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "serialReconciliationRequired",
+        "table": "ImportRow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"serialReconciliationRequired\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ImportRow",
+          "serialReconciliationRequired"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"serialReconciliationRequired\" on \"ImportRow\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"serialReconciliationRequired\"",
+        "sql": "ALTER TABLE \"public\".\"ImportRow\" ADD COLUMN \"serialReconciliationRequired\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"serialReconciliationRequired\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ImportRow",
+          "serialReconciliationRequired"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"serialReconciliationRequired\" on \"ImportRow\""
+        }
+      },
+      {
+        "description": "verify column \"serialReconciliationRequired\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ImportRow",
+          "serialReconciliationRequired",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"serialReconciliationRequired\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ImportRow",
+          "serialReconciliationRequired",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ImportRow.warningDetails",
+    "label": "Add column \"warningDetails\" to \"ImportRow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "warningDetails",
+        "table": "ImportRow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"warningDetails\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ImportRow",
+          "warningDetails"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"warningDetails\" on \"ImportRow\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"warningDetails\"",
+        "sql": "ALTER TABLE \"public\".\"ImportRow\" ADD COLUMN \"warningDetails\" jsonb"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"warningDetails\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ImportRow",
+          "warningDetails"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"warningDetails\" on \"ImportRow\""
+        }
+      },
+      {
+        "description": "verify column \"warningDetails\" has type \"jsonb\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ImportRow",
+          "warningDetails",
+          "jsonb"
+        ]
+      }
+    ]
+  }
+]
