@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -8,13 +9,15 @@ datasource db {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  password  String
+  id              Int             @id @default(autoincrement())
+  name            String
+  email           String          @unique
+  password        String
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
   importsUploaded ImportBatch[]
+  stockMovements  StockMovement[]
 }
 
 model Company {
@@ -27,11 +30,13 @@ model Company {
 }
 
 model ItemVariant {
-  id        Int     @id @default(autoincrement())
-  itemCode  String
-  name      String
-  companyId Int
-  company   Company @relation(fields: [companyId], references: [id])
+  id             Int             @id @default(autoincrement())
+  itemCode       String
+  name           String
+  companyId      Int
+  company        Company         @relation(fields: [companyId], references: [id])
+
+  stockMovements StockMovement[]
 
   @@unique([companyId, itemCode])
 }
@@ -46,11 +51,13 @@ model StaffRole {
 }
 
 model Site {
-  id        Int        @id @default(autoincrement())
-  name      String
-  companyId Int
-  company   Company    @relation(fields: [companyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  locations Location[]
+  id             Int             @id @default(autoincrement())
+  name           String
+  companyId      Int
+  company        Company         @relation(fields: [companyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  locations      Location[]
+
+  stockMovements StockMovement[]
 
   @@index([companyId], map: "Site_companyId_idx_33acc5ed")
 }
@@ -61,9 +68,6 @@ model Location {
   siteId Int
   site   Site   @relation(fields: [siteId], references: [id])
 }
-
-
-
 
 enum ImportBatchStatus {
   QUEUED
@@ -81,53 +85,67 @@ enum ImportRowStatus {
 }
 
 model ImportBatch {
-  id           Int               @id @default(autoincrement())
-  companyId    Int
-  uploadedById Int
- 
-  company      Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  uploadedBy   User              @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
-
-  fileName     String
-  fileHash     String
-  storageKey   String
+  id               Int               @id @default(autoincrement())
+  companyId        Int
+  uploadedById     Int
+  company          Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  uploadedBy       User              @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  fileName         String
+  fileHash         String
+  storageKey       String
   reportStorageKey String?
-  status       ImportBatchStatus @default(QUEUED)
-
-  totalRows    Int               @default(0)
-  loadedRows   Int               @default(0)
-  correctedRows Int              @default(0)
-  skippedRows  Int               @default(0)
-
-  rows         ImportRow[]
-
-  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
-  completedAt  DateTime?         @db.Timestamptz(3)
+  status           ImportBatchStatus @default(QUEUED)
+  totalRows        Int               @default(0)
+  loadedRows       Int               @default(0)
+  correctedRows    Int               @default(0)
+  skippedRows      Int               @default(0)
+  rows             ImportRow[]
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  completedAt      DateTime?         @db.Timestamptz(3)
 
   @@unique([companyId, fileHash])
   @@index([companyId, status])
 }
 
 model ImportRow {
-  id                 Int            @id @default(autoincrement())
-  importBatchId      Int
-
-  importBatch        ImportBatch    @relation(fields: [importBatchId], references: [id], onDelete: Restrict)
-
-  sourceRowNumber    Int
-  sheetName          String?
-
-  rawData            Json
-  normalizedData     Json?
-  status             ImportRowStatus @default(PENDING)
-  warningDetails     Json?
-serialReconciliationRequired Boolean @default(false)
-
-  correctionDetails  Json?
-  skipReason         String?
-
-  processedAt        DateTime?      @db.Timestamptz(3)
+  id                           Int             @id @default(autoincrement())
+  importBatchId                Int
+  importBatch                  ImportBatch     @relation(fields: [importBatchId], references: [id], onDelete: Restrict)
+  sourceRowNumber              Int
+  sheetName                    String?
+  rawData                      Json
+  normalizedData               Json?
+  status                       ImportRowStatus @default(PENDING)
+  warningDetails               Json?
+  serialReconciliationRequired Boolean         @default(false)
+  correctionDetails            Json?
+  skipReason                   String?
+  processedAt                  DateTime?       @db.Timestamptz(3)
 
   @@unique([importBatchId, sourceRowNumber])
   @@index([importBatchId, status])
+}
+
+enum MovementType {
+  IN
+  OUT
+  ADJUSTMENT
+}
+
+model StockMovement {
+  id            Int          @id @default(autoincrement())
+  itemVariantId Int
+  siteId        Int
+  userId        Int
+  quantity      Int
+  type          MovementType
+  reason        String
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+
+  itemVariant   ItemVariant  @relation(fields: [itemVariantId], references: [id])
+  site          Site         @relation(fields: [siteId], references: [id])
+  user          User         @relation(fields: [userId], references: [id])
+
+  @@index([itemVariantId, siteId, createdAt])
+  @@index([userId])
 }
