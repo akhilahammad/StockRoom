@@ -3,13 +3,14 @@ import express from "express";
 import prisma from "./config/database.js";
 import importRoutes from "./routes/import.routes.js";
 import stockMovementRoutes from "./routes/stock-movement.routes.js";
-
+import receiptRoutes from "./routes/receipt.routes.js";
 const app = express();
 const PORT = 5000;
 
 app.use(express.json());
 app.use("/api/imports", importRoutes);
 app.use("/api/stock-movements", stockMovementRoutes);
+app.use("/api/v1/receipts", receiptRoutes);
 
 // Welcome API
 app.get("/", (req, res) => {
