@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'f65ad2143f121af6ee0cddae31ffee727d9d7672b2a50cd94ff32a7b9a20f776'>;
+  StorageHashBase<'41b0057c417d261a7343ee73c53ecb8fb85ad31a3cf6836a607c62291a42f5b2'>;
 export type ExecutionHash =
-  ExecutionHashBase<'87d123a266729d849c54d848015ee500cb46aaf7b0565865a77d2695f0789f76'>;
+  ExecutionHashBase<'497b4605e17c889c3c1806ab01f54a6297c12c6a3b291910a4860f2530bc2f2c'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -287,6 +287,26 @@ type FieldTypeOverrides = {
           readonly input: 'PENDING' | 'LOADED' | 'CORRECTED' | 'SKIPPED';
         };
       };
+      readonly ItemVariant: {
+        readonly category: {
+          readonly output: 'ACCESSORY' | 'MOBILE' | 'LAPTOP' | 'TELEVISION';
+          readonly input: 'ACCESSORY' | 'MOBILE' | 'LAPTOP' | 'TELEVISION';
+        };
+      };
+      readonly PurchaseOrder: {
+        readonly status: {
+          readonly output: 'OPEN' | 'PARTIALLY_RECEIVED' | 'COMPLETED';
+          readonly input: 'OPEN' | 'PARTIALLY_RECEIVED' | 'COMPLETED';
+        };
+      };
+      readonly SerialUnit: {
+        readonly state: {
+          readonly output:
+            'TO_BE_CAPTURED' | 'AVAILABLE' | 'IN_TRANSIT' | 'DEMO' | 'SOLD' | 'FAULTY' | 'SERVICE';
+          readonly input:
+            'TO_BE_CAPTURED' | 'AVAILABLE' | 'IN_TRANSIT' | 'DEMO' | 'SOLD' | 'FAULTY' | 'SERVICE';
+        };
+      };
       readonly StockMovement: {
         readonly type: {
           readonly output: 'IN' | 'OUT' | 'ADJUSTMENT';
@@ -326,6 +346,26 @@ type ColumnTypeOverrides = {
         readonly input: 'PENDING' | 'LOADED' | 'CORRECTED' | 'SKIPPED';
       };
     };
+    readonly ItemVariant: {
+      readonly category: {
+        readonly output: 'ACCESSORY' | 'MOBILE' | 'LAPTOP' | 'TELEVISION';
+        readonly input: 'ACCESSORY' | 'MOBILE' | 'LAPTOP' | 'TELEVISION';
+      };
+    };
+    readonly PurchaseOrder: {
+      readonly status: {
+        readonly output: 'OPEN' | 'PARTIALLY_RECEIVED' | 'COMPLETED';
+        readonly input: 'OPEN' | 'PARTIALLY_RECEIVED' | 'COMPLETED';
+      };
+    };
+    readonly SerialUnit: {
+      readonly state: {
+        readonly output:
+          'TO_BE_CAPTURED' | 'AVAILABLE' | 'IN_TRANSIT' | 'DEMO' | 'SOLD' | 'FAULTY' | 'SERVICE';
+        readonly input:
+          'TO_BE_CAPTURED' | 'AVAILABLE' | 'IN_TRANSIT' | 'DEMO' | 'SOLD' | 'FAULTY' | 'SERVICE';
+      };
+    };
     readonly StockMovement: {
       readonly type: {
         readonly output: 'IN' | 'OUT' | 'ADJUSTMENT';
@@ -353,11 +393,45 @@ export namespace Models {
   export type public_Company = {
     id: FieldOutputTypes['public']['Company']['id'];
     name: FieldOutputTypes['public']['Company']['name'];
+    goodsReceipts: public_GoodsReceipt[];
     imports: public_ImportBatch[];
     itemVariants: public_ItemVariant[];
+    purchaseOrders: public_PurchaseOrder[];
+    serialUnits: public_SerialUnit[];
     sites: public_Site[];
     staffRoles: public_StaffRole[];
-    readonly [RelationKeys]?: 'imports' | 'itemVariants' | 'sites' | 'staffRoles';
+    readonly [RelationKeys]?:
+      | 'goodsReceipts'
+      | 'imports'
+      | 'itemVariants'
+      | 'purchaseOrders'
+      | 'serialUnits'
+      | 'sites'
+      | 'staffRoles';
+  };
+  export type public_GoodsReceipt = {
+    companyId: FieldOutputTypes['public']['GoodsReceipt']['companyId'];
+    id: FieldOutputTypes['public']['GoodsReceipt']['id'];
+    purchaseOrderId: FieldOutputTypes['public']['GoodsReceipt']['purchaseOrderId'];
+    receivedAt: FieldOutputTypes['public']['GoodsReceipt']['receivedAt'];
+    receivedById: FieldOutputTypes['public']['GoodsReceipt']['receivedById'];
+    company: public_Company;
+    lines: public_GoodsReceiptLine[];
+    purchaseOrder: public_PurchaseOrder;
+    receivedBy: public_User;
+    readonly [RelationKeys]?: 'company' | 'lines' | 'purchaseOrder' | 'receivedBy';
+  };
+  export type public_GoodsReceiptLine = {
+    goodsReceiptId: FieldOutputTypes['public']['GoodsReceiptLine']['goodsReceiptId'];
+    id: FieldOutputTypes['public']['GoodsReceiptLine']['id'];
+    purchaseOrderLineId: FieldOutputTypes['public']['GoodsReceiptLine']['purchaseOrderLineId'];
+    receivedQuantity: FieldOutputTypes['public']['GoodsReceiptLine']['receivedQuantity'];
+    goodsReceipt: public_GoodsReceipt;
+    purchaseOrderLine: public_PurchaseOrderLine;
+    serialUnits: public_SerialUnit[];
+    stockMovements: public_StockMovement[];
+    readonly [RelationKeys]?:
+      'goodsReceipt' | 'purchaseOrderLine' | 'serialUnits' | 'stockMovements';
   };
   export type public_ImportBatch = {
     companyId: FieldOutputTypes['public']['ImportBatch']['companyId'];
@@ -396,20 +470,66 @@ export namespace Models {
     readonly [RelationKeys]?: 'importBatch';
   };
   export type public_ItemVariant = {
+    category: FieldOutputTypes['public']['ItemVariant']['category'];
     companyId: FieldOutputTypes['public']['ItemVariant']['companyId'];
     id: FieldOutputTypes['public']['ItemVariant']['id'];
     itemCode: FieldOutputTypes['public']['ItemVariant']['itemCode'];
     name: FieldOutputTypes['public']['ItemVariant']['name'];
     company: public_Company;
+    purchaseOrderLines: public_PurchaseOrderLine[];
+    serialUnits: public_SerialUnit[];
     stockMovements: public_StockMovement[];
-    readonly [RelationKeys]?: 'company' | 'stockMovements';
+    readonly [RelationKeys]?: 'company' | 'purchaseOrderLines' | 'serialUnits' | 'stockMovements';
   };
   export type public_Location = {
     id: FieldOutputTypes['public']['Location']['id'];
     name: FieldOutputTypes['public']['Location']['name'];
     siteId: FieldOutputTypes['public']['Location']['siteId'];
+    serialUnits: public_SerialUnit[];
     site: public_Site;
-    readonly [RelationKeys]?: 'site';
+    readonly [RelationKeys]?: 'serialUnits' | 'site';
+  };
+  export type public_PurchaseOrder = {
+    companyId: FieldOutputTypes['public']['PurchaseOrder']['companyId'];
+    createdAt: FieldOutputTypes['public']['PurchaseOrder']['createdAt'];
+    id: FieldOutputTypes['public']['PurchaseOrder']['id'];
+    siteId: FieldOutputTypes['public']['PurchaseOrder']['siteId'];
+    status: FieldOutputTypes['public']['PurchaseOrder']['status'];
+    supplierName: FieldOutputTypes['public']['PurchaseOrder']['supplierName'];
+    company: public_Company;
+    lines: public_PurchaseOrderLine[];
+    receipts: public_GoodsReceipt[];
+    site: public_Site;
+    readonly [RelationKeys]?: 'company' | 'lines' | 'receipts' | 'site';
+  };
+  export type public_PurchaseOrderLine = {
+    id: FieldOutputTypes['public']['PurchaseOrderLine']['id'];
+    itemVariantId: FieldOutputTypes['public']['PurchaseOrderLine']['itemVariantId'];
+    orderedQuantity: FieldOutputTypes['public']['PurchaseOrderLine']['orderedQuantity'];
+    purchaseOrderId: FieldOutputTypes['public']['PurchaseOrderLine']['purchaseOrderId'];
+    receivedQuantity: FieldOutputTypes['public']['PurchaseOrderLine']['receivedQuantity'];
+    itemVariant: public_ItemVariant;
+    purchaseOrder: public_PurchaseOrder;
+    readonly [RelationKeys]?: 'itemVariant' | 'purchaseOrder';
+  };
+  export type public_SerialUnit = {
+    companyId: FieldOutputTypes['public']['SerialUnit']['companyId'];
+    createdAt: FieldOutputTypes['public']['SerialUnit']['createdAt'];
+    goodsReceiptLineId: FieldOutputTypes['public']['SerialUnit']['goodsReceiptLineId'];
+    id: FieldOutputTypes['public']['SerialUnit']['id'];
+    itemVariantId: FieldOutputTypes['public']['SerialUnit']['itemVariantId'];
+    locationId: FieldOutputTypes['public']['SerialUnit']['locationId'];
+    serialNumber: FieldOutputTypes['public']['SerialUnit']['serialNumber'];
+    siteId: FieldOutputTypes['public']['SerialUnit']['siteId'];
+    state: FieldOutputTypes['public']['SerialUnit']['state'];
+    company: public_Company;
+    goodsReceiptLine: public_GoodsReceiptLine;
+    itemVariant: public_ItemVariant;
+    location: public_Location | null;
+    site: public_Site;
+    stockMovements: public_StockMovement[];
+    readonly [RelationKeys]?:
+      'company' | 'goodsReceiptLine' | 'itemVariant' | 'location' | 'site' | 'stockMovements';
   };
   export type public_Site = {
     companyId: FieldOutputTypes['public']['Site']['companyId'];
@@ -417,8 +537,11 @@ export namespace Models {
     name: FieldOutputTypes['public']['Site']['name'];
     company: public_Company;
     locations: public_Location[];
+    purchaseOrders: public_PurchaseOrder[];
+    serialUnits: public_SerialUnit[];
     stockMovements: public_StockMovement[];
-    readonly [RelationKeys]?: 'company' | 'locations' | 'stockMovements';
+    readonly [RelationKeys]?:
+      'company' | 'locations' | 'purchaseOrders' | 'serialUnits' | 'stockMovements';
   };
   export type public_StaffRole = {
     companyId: FieldOutputTypes['public']['StaffRole']['companyId'];
@@ -429,17 +552,21 @@ export namespace Models {
   };
   export type public_StockMovement = {
     createdAt: FieldOutputTypes['public']['StockMovement']['createdAt'];
+    goodsReceiptLineId: FieldOutputTypes['public']['StockMovement']['goodsReceiptLineId'];
     id: FieldOutputTypes['public']['StockMovement']['id'];
     itemVariantId: FieldOutputTypes['public']['StockMovement']['itemVariantId'];
     quantity: FieldOutputTypes['public']['StockMovement']['quantity'];
     reason: FieldOutputTypes['public']['StockMovement']['reason'];
+    serialUnitId: FieldOutputTypes['public']['StockMovement']['serialUnitId'];
     siteId: FieldOutputTypes['public']['StockMovement']['siteId'];
     type: FieldOutputTypes['public']['StockMovement']['type'];
     userId: FieldOutputTypes['public']['StockMovement']['userId'];
+    goodsReceiptLine: public_GoodsReceiptLine | null;
     itemVariant: public_ItemVariant;
+    serialUnit: public_SerialUnit | null;
     site: public_Site;
     user: public_User;
-    readonly [RelationKeys]?: 'itemVariant' | 'site' | 'user';
+    readonly [RelationKeys]?: 'goodsReceiptLine' | 'itemVariant' | 'serialUnit' | 'site' | 'user';
   };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
@@ -448,19 +575,25 @@ export namespace Models {
     name: FieldOutputTypes['public']['User']['name'];
     password: FieldOutputTypes['public']['User']['password'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
+    goodsReceipts: public_GoodsReceipt[];
     importsUploaded: public_ImportBatch[];
     stockMovements: public_StockMovement[];
-    readonly [RelationKeys]?: 'importsUploaded' | 'stockMovements';
+    readonly [RelationKeys]?: 'goodsReceipts' | 'importsUploaded' | 'stockMovements';
   };
 }
 
 export declare const models: {
   public: {
     Company: Models.public_Company;
+    GoodsReceipt: Models.public_GoodsReceipt;
+    GoodsReceiptLine: Models.public_GoodsReceiptLine;
     ImportBatch: Models.public_ImportBatch;
     ImportRow: Models.public_ImportRow;
     ItemVariant: Models.public_ItemVariant;
     Location: Models.public_Location;
+    PurchaseOrder: Models.public_PurchaseOrder;
+    PurchaseOrderLine: Models.public_PurchaseOrderLine;
+    SerialUnit: Models.public_SerialUnit;
     Site: Models.public_Site;
     StaffRole: Models.public_StaffRole;
     StockMovement: Models.public_StockMovement;
@@ -509,6 +642,148 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly GoodsReceipt: {
+              columns: {
+                readonly companyId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly purchaseOrderId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly receivedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly receivedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'GoodsReceipt';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Company';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'GoodsReceipt';
+                    readonly columns: readonly ['purchaseOrderId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PurchaseOrder';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'GoodsReceipt';
+                    readonly columns: readonly ['receivedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly GoodsReceiptLine: {
+              columns: {
+                readonly goodsReceiptId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly purchaseOrderLineId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly receivedQuantity: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'GoodsReceiptLine';
+                    readonly columns: readonly ['goodsReceiptId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'GoodsReceipt';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'GoodsReceiptLine';
+                    readonly columns: readonly ['purchaseOrderLineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PurchaseOrderLine';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly ImportBatch: {
               columns: {
@@ -786,6 +1061,13 @@ type ContractBase = Omit<
             };
             readonly ItemVariant: {
               columns: {
+                readonly category: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'ItemCategory' };
+                  readonly many: false;
+                };
                 readonly companyId: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -877,6 +1159,297 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Site';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly PurchaseOrder: {
+              columns: {
+                readonly companyId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly siteId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'OPEN'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'PurchaseOrderStatus' };
+                  readonly many: false;
+                };
+                readonly supplierName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PurchaseOrder';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Company';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PurchaseOrder';
+                    readonly columns: readonly ['siteId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Site';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly PurchaseOrderLine: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly itemVariantId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly orderedQuantity: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly purchaseOrderId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly receivedQuantity: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PurchaseOrderLine';
+                    readonly columns: readonly ['itemVariantId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ItemVariant';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PurchaseOrderLine';
+                    readonly columns: readonly ['purchaseOrderId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PurchaseOrder';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly SerialUnit: {
+              columns: {
+                readonly companyId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly goodsReceiptLineId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly itemVariantId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly locationId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly serialNumber: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly siteId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly state: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'TO_BE_CAPTURED'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'SerialUnitState' };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SerialUnit_companyId_serialNumber_key';
+                  readonly columns: readonly ['companyId', 'serialNumber'];
+                  readonly unique: true;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SerialUnit';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Company';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SerialUnit';
+                    readonly columns: readonly ['goodsReceiptLineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'GoodsReceiptLine';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SerialUnit';
+                    readonly columns: readonly ['itemVariantId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ItemVariant';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SerialUnit';
+                    readonly columns: readonly ['siteId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Site';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SerialUnit';
+                    readonly columns: readonly ['locationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Location';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -990,6 +1563,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly goodsReceiptLineId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1018,6 +1597,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly serialUnitId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly siteId: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1042,8 +1627,18 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
+                  readonly name: 'StockMovement_goodsReceiptLineId_idx';
+                  readonly columns: readonly ['goodsReceiptLineId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'StockMovement_itemVariantId_siteId_createdAt_idx';
                   readonly columns: readonly ['itemVariantId', 'siteId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'StockMovement_serialUnitId_idx';
+                  readonly columns: readonly ['serialUnitId'];
                   readonly unique: false;
                 },
                 {
@@ -1057,11 +1652,35 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'StockMovement';
+                    readonly columns: readonly ['goodsReceiptLineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'GoodsReceiptLine';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'StockMovement';
                     readonly columns: readonly ['itemVariantId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ItemVariant';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'StockMovement';
+                    readonly columns: readonly ['serialUnitId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SerialUnit';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1164,9 +1783,29 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['PENDING', 'LOADED', 'CORRECTED', 'SKIPPED'];
             };
+            readonly ItemCategory: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ACCESSORY', 'MOBILE', 'LAPTOP', 'TELEVISION'];
+            };
             readonly MovementType: {
               readonly kind: 'valueSet';
               readonly values: readonly ['IN', 'OUT', 'ADJUSTMENT'];
+            };
+            readonly PurchaseOrderStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['OPEN', 'PARTIALLY_RECEIVED', 'COMPLETED'];
+            };
+            readonly SerialUnitState: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'TO_BE_CAPTURED',
+                'AVAILABLE',
+                'IN_TRANSIT',
+                'DEMO',
+                'SOLD',
+                'FAULTY',
+                'SERVICE',
+              ];
             };
           };
         };
@@ -1180,6 +1819,14 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly Company: { readonly namespace: 'public' & NamespaceId; readonly model: 'Company' };
+    readonly GoodsReceipt: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'GoodsReceipt';
+    };
+    readonly GoodsReceiptLine: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'GoodsReceiptLine';
+    };
     readonly ImportBatch: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ImportBatch';
@@ -1190,6 +1837,18 @@ type ContractBase = Omit<
       readonly model: 'ItemVariant';
     };
     readonly Location: { readonly namespace: 'public' & NamespaceId; readonly model: 'Location' };
+    readonly PurchaseOrder: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PurchaseOrder';
+    };
+    readonly PurchaseOrderLine: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PurchaseOrderLine';
+    };
+    readonly SerialUnit: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SerialUnit';
+    };
     readonly Site: { readonly namespace: 'public' & NamespaceId; readonly model: 'Site' };
     readonly StaffRole: { readonly namespace: 'public' & NamespaceId; readonly model: 'StaffRole' };
     readonly StockMovement: {
@@ -1214,6 +1873,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly goodsReceipts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'GoodsReceipt';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
               readonly imports: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1229,6 +1899,28 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'ItemVariant';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
+              readonly purchaseOrders: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseOrder';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
+              readonly serialUnits: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SerialUnit';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -1262,6 +1954,169 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
+              };
+            };
+          };
+          readonly GoodsReceipt: {
+            readonly fields: {
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly purchaseOrderId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly receivedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly receivedById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly lines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'GoodsReceiptLine';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['goodsReceiptId'];
+                };
+              };
+              readonly purchaseOrder: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseOrder';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['purchaseOrderId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly receivedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['receivedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'GoodsReceipt';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly companyId: { readonly column: 'companyId' };
+                readonly id: { readonly column: 'id' };
+                readonly purchaseOrderId: { readonly column: 'purchaseOrderId' };
+                readonly receivedAt: { readonly column: 'receivedAt' };
+                readonly receivedById: { readonly column: 'receivedById' };
+              };
+            };
+          };
+          readonly GoodsReceiptLine: {
+            readonly fields: {
+              readonly goodsReceiptId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly purchaseOrderLineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly receivedQuantity: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly goodsReceipt: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'GoodsReceipt';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['goodsReceiptId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly purchaseOrderLine: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseOrderLine';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['purchaseOrderLineId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly serialUnits: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SerialUnit';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['goodsReceiptLineId'];
+                };
+              };
+              readonly stockMovements: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'StockMovement';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['goodsReceiptLineId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'GoodsReceiptLine';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly goodsReceiptId: { readonly column: 'goodsReceiptId' };
+                readonly id: { readonly column: 'id' };
+                readonly purchaseOrderLineId: { readonly column: 'purchaseOrderLineId' };
+                readonly receivedQuantity: { readonly column: 'receivedQuantity' };
               };
             };
           };
@@ -1487,6 +2342,14 @@ type ContractBase = Omit<
           };
           readonly ItemVariant: {
             readonly fields: {
+              readonly category: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'ItemCategory' };
+                };
+              };
               readonly companyId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1517,6 +2380,28 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly purchaseOrderLines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseOrderLine';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['itemVariantId'];
+                };
+              };
+              readonly serialUnits: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SerialUnit';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['itemVariantId'];
+                };
+              };
               readonly stockMovements: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1533,6 +2418,7 @@ type ContractBase = Omit<
               readonly table: 'ItemVariant';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly category: { readonly column: 'category' };
                 readonly companyId: { readonly column: 'companyId' };
                 readonly id: { readonly column: 'id' };
                 readonly itemCode: { readonly column: 'itemCode' };
@@ -1556,6 +2442,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly serialUnits: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SerialUnit';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['locationId'];
+                };
+              };
               readonly site: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Site' };
                 readonly cardinality: 'N:1';
@@ -1573,6 +2470,293 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly siteId: { readonly column: 'siteId' };
+              };
+            };
+          };
+          readonly PurchaseOrder: {
+            readonly fields: {
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly siteId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'PurchaseOrderStatus' };
+                };
+              };
+              readonly supplierName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly lines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseOrderLine';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['purchaseOrderId'];
+                };
+              };
+              readonly receipts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'GoodsReceipt';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['purchaseOrderId'];
+                };
+              };
+              readonly site: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Site' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['siteId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PurchaseOrder';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly companyId: { readonly column: 'companyId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly siteId: { readonly column: 'siteId' };
+                readonly status: { readonly column: 'status' };
+                readonly supplierName: { readonly column: 'supplierName' };
+              };
+            };
+          };
+          readonly PurchaseOrderLine: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly itemVariantId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly orderedQuantity: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly purchaseOrderId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly receivedQuantity: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly itemVariant: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ItemVariant';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['itemVariantId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly purchaseOrder: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseOrder';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['purchaseOrderId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PurchaseOrderLine';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly itemVariantId: { readonly column: 'itemVariantId' };
+                readonly orderedQuantity: { readonly column: 'orderedQuantity' };
+                readonly purchaseOrderId: { readonly column: 'purchaseOrderId' };
+                readonly receivedQuantity: { readonly column: 'receivedQuantity' };
+              };
+            };
+          };
+          readonly SerialUnit: {
+            readonly fields: {
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly goodsReceiptLineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly itemVariantId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly locationId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly serialNumber: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly siteId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly state: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'SerialUnitState' };
+                };
+              };
+            };
+            readonly relations: {
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly goodsReceiptLine: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'GoodsReceiptLine';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['goodsReceiptLineId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly itemVariant: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ItemVariant';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['itemVariantId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly location: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Location';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['locationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly site: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Site' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['siteId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly stockMovements: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'StockMovement';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['serialUnitId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SerialUnit';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly companyId: { readonly column: 'companyId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly goodsReceiptLineId: { readonly column: 'goodsReceiptLineId' };
+                readonly id: { readonly column: 'id' };
+                readonly itemVariantId: { readonly column: 'itemVariantId' };
+                readonly locationId: { readonly column: 'locationId' };
+                readonly serialNumber: { readonly column: 'serialNumber' };
+                readonly siteId: { readonly column: 'siteId' };
+                readonly state: { readonly column: 'state' };
               };
             };
           };
@@ -1608,6 +2792,28 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'Location';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['siteId'];
+                };
+              };
+              readonly purchaseOrders: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseOrder';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['siteId'];
+                };
+              };
+              readonly serialUnits: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SerialUnit';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -1686,6 +2892,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly goodsReceiptLineId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1701,6 +2911,10 @@ type ContractBase = Omit<
               readonly reason: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly serialUnitId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly siteId: {
                 readonly nullable: false;
@@ -1720,6 +2934,18 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly goodsReceiptLine: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'GoodsReceiptLine';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['goodsReceiptLineId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly itemVariant: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1729,6 +2955,18 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly on: {
                   readonly localFields: readonly ['itemVariantId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly serialUnit: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SerialUnit';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['serialUnitId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -1756,10 +2994,12 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly goodsReceiptLineId: { readonly column: 'goodsReceiptLineId' };
                 readonly id: { readonly column: 'id' };
                 readonly itemVariantId: { readonly column: 'itemVariantId' };
                 readonly quantity: { readonly column: 'quantity' };
                 readonly reason: { readonly column: 'reason' };
+                readonly serialUnitId: { readonly column: 'serialUnitId' };
                 readonly siteId: { readonly column: 'siteId' };
                 readonly type: { readonly column: 'type' };
                 readonly userId: { readonly column: 'userId' };
@@ -1802,6 +3042,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly goodsReceipts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'GoodsReceipt';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['receivedById'];
+                };
+              };
               readonly importsUploaded: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1876,7 +3127,43 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
+            readonly entry: 'GoodsReceipt';
+            readonly field: 'receivedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
             readonly entry: 'ImportBatch';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'PurchaseOrder';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'SerialUnit';
             readonly field: 'createdAt';
             readonly namespace: 'public';
           };
