@@ -36,6 +36,10 @@
       "model": "StockMovement",
       "namespace": "public"
     },
+    "StockTransfer": {
+      "model": "StockTransfer",
+      "namespace": "public"
+    },
     "User": {
       "model": "User",
       "namespace": "public"
@@ -561,6 +565,21 @@
                   "model": "StockMovement",
                   "namespace": "public"
                 }
+              },
+              "transfers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "itemVariantId"
+                  ]
+                },
+                "to": {
+                  "model": "StockTransfer",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -708,6 +727,36 @@
                 },
                 "to": {
                   "model": "StockMovement",
+                  "namespace": "public"
+                }
+              },
+              "transfersReceived": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "destinationSiteId"
+                  ]
+                },
+                "to": {
+                  "model": "StockTransfer",
+                  "namespace": "public"
+                }
+              },
+              "transfersSent": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sourceSiteId"
+                  ]
+                },
+                "to": {
+                  "model": "StockTransfer",
                   "namespace": "public"
                 }
               }
@@ -932,6 +981,194 @@
               "table": "StockMovement"
             }
           },
+          "StockTransfer": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "destinationSiteId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "dispatchedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "itemVariantId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "quantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "receivedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "sourceSiteId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "TransferStatus"
+                  }
+                }
+              }
+            },
+            "relations": {
+              "createdBy": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "destinationSite": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "destinationSiteId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Site",
+                  "namespace": "public"
+                }
+              },
+              "itemVariant": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "itemVariantId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ItemVariant",
+                  "namespace": "public"
+                }
+              },
+              "sourceSite": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sourceSiteId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Site",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "createdById": {
+                  "column": "createdById"
+                },
+                "destinationSiteId": {
+                  "column": "destinationSiteId"
+                },
+                "dispatchedAt": {
+                  "column": "dispatchedAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "itemVariantId": {
+                  "column": "itemVariantId"
+                },
+                "quantity": {
+                  "column": "quantity"
+                },
+                "receivedAt": {
+                  "column": "receivedAt"
+                },
+                "sourceSiteId": {
+                  "column": "sourceSiteId"
+                },
+                "status": {
+                  "column": "status"
+                }
+              },
+              "namespaceId": "public",
+              "table": "StockTransfer"
+            }
+          },
           "User": {
             "fields": {
               "createdAt": {
@@ -1013,6 +1250,21 @@
                   "model": "StockMovement",
                   "namespace": "public"
                 }
+              },
+              "transfersCreated": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "createdById"
+                  ]
+                },
+                "to": {
+                  "model": "StockTransfer",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -1078,6 +1330,15 @@
                 "ADJUSTMENT"
               ],
               "typeName": "MovementType"
+            },
+            "TransferStatus": {
+              "kind": "postgres-enum",
+              "members": [
+                "DRAFT",
+                "DISPATCHED",
+                "RECEIVED"
+              ],
+              "typeName": "TransferStatus"
             }
           },
           "table": {
@@ -1812,6 +2073,210 @@
               },
               "uniques": []
             },
+            "StockTransfer": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "destinationSiteId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "dispatchedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "itemVariantId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "quantity": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "receivedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "sourceSiteId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DRAFT"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "typeName": "TransferStatus"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TransferStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "StockTransfer_destinationSiteId_idx"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "destinationSiteId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "StockTransfer"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Site"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "StockTransfer_itemVariantId_status_idx"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "itemVariantId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "StockTransfer"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ItemVariant"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "StockTransfer_sourceSiteId_idx"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "sourceSiteId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "StockTransfer"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Site"
+                  }
+                },
+                {
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "StockTransfer"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "destinationSiteId"
+                  ],
+                  "name": "StockTransfer_destinationSiteId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "itemVariantId",
+                    "status"
+                  ],
+                  "name": "StockTransfer_itemVariantId_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sourceSiteId"
+                  ],
+                  "name": "StockTransfer_sourceSiteId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status"
+                  ],
+                  "name": "StockTransfer_status_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "User": {
               "columns": {
                 "createdAt": {
@@ -1904,6 +2369,14 @@
                 "OUT",
                 "ADJUSTMENT"
               ]
+            },
+            "TransferStatus": {
+              "kind": "valueSet",
+              "values": [
+                "DRAFT",
+                "DISPATCHED",
+                "RECEIVED"
+              ]
             }
           }
         },
@@ -1911,10 +2384,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "f65ad2143f121af6ee0cddae31ffee727d9d7672b2a50cd94ff32a7b9a20f776"
+    "storageHash": "f55b1dde240b46b56d111bc2ad7162bc04af70ebd459e4656d9cf073e6d53318"
   },
   "execution": {
-    "executionHash": "87d123a266729d849c54d848015ee500cb46aaf7b0565865a77d2695f0789f76",
+    "executionHash": "dd56ed7c7b5d20b901d430044b8cb535c166f533660455695467e7fc9628951b",
     "mutations": {
       "defaults": [
         {
@@ -1941,6 +2414,20 @@
           },
           "ref": {
             "entry": "StockMovement",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "StockTransfer",
             "field": "createdAt",
             "namespace": "public"
           }
