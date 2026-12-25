@@ -4,13 +4,25 @@ import prisma from "./config/database.js";
 import importRoutes from "./routes/import.routes.js";
 import stockMovementRoutes from "./routes/stock-movement.routes.js";
 import receiptRoutes from "./routes/receipt.routes.js";
+
+// Week 3: Stock Transfer routes
+import stockTransferRoutes, {
+  stockRouter,
+} from "./routes/stock-transfer.routes.js";
+
 const app = express();
 const PORT = 5000;
 
 app.use(express.json());
+
+// Existing team routes
 app.use("/api/imports", importRoutes);
 app.use("/api/stock-movements", stockMovementRoutes);
 app.use("/api/v1/receipts", receiptRoutes);
+
+// Week 3: Stock Transfer routes
+app.use("/api/v1/transfers", stockTransferRoutes);
+app.use("/api/v1/stock", stockRouter);
 
 // Welcome API
 app.get("/", (req, res) => {

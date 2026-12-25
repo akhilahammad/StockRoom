@@ -13,24 +13,27 @@ model User {
   name            String
   email           String          @unique
   password        String
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @db.Timestamptz(3)
 
   importsUploaded ImportBatch[]
   stockMovements  StockMovement[]
-  goodsReceipts GoodsReceipt[]
+  goodsReceipts   GoodsReceipt[]
+
+  // Week 3: Stock Transfers
+  transfersCreated StockTransfer[]
 }
 
 model Company {
-  id           Int           @id @default(autoincrement())
-  name         String
-  sites        Site[]
-  staffRoles   StaffRole[]
-  itemVariants ItemVariant[]
-  imports      ImportBatch[]
+  id             Int           @id @default(autoincrement())
+  name           String
+  sites          Site[]
+  staffRoles     StaffRole[]
+  itemVariants   ItemVariant[]
+  imports        ImportBatch[]
   purchaseOrders PurchaseOrder[]
-  goodsReceipts GoodsReceipt[]
-  serialUnits SerialUnit[]
+  goodsReceipts  GoodsReceipt[]
+  serialUnits    SerialUnit[]
 }
 
 enum ItemCategory {
@@ -62,6 +65,9 @@ model ItemVariant {
   purchaseOrderLines PurchaseOrderLine[]
   serialUnits SerialUnit[]
 
+  // Week 3: Stock Transfers
+  transfers StockTransfer[]
+
   @@unique([companyId, itemCode])
 }
 
@@ -84,6 +90,10 @@ model Site {
   stockMovements StockMovement[]
   purchaseOrders PurchaseOrder[]
   serialUnits SerialUnit[]
+
+  // Week 3: Stock Transfers
+  transfersSent     StockTransfer[] @relation("TransferSourceSite")
+  transfersReceived StockTransfer[] @relation("TransferDestinationSite")
 
   @@index([companyId], map: "Site_companyId_idx_33acc5ed")
 }
@@ -124,8 +134,8 @@ model ImportBatch {
   status           ImportBatchStatus @default(QUEUED)
   totalRows        Int               @default(0)
   loadedRows       Int               @default(0)
-  correctedRows    Int               @default(0)
-  skippedRows      Int               @default(0)
+  correctedRows   Int               @default(0)
+  skippedRows     Int               @default(0)
   rows             ImportRow[]
   createdAt        DateTime          @default(now()) @db.Timestamptz(3)
   completedAt      DateTime?         @db.Timestamptz(3)
@@ -254,4 +264,37 @@ model SerialUnit {
   stockMovements StockMovement[]
 
   @@unique([companyId, serialNumber])
+}
+
+// ==================================================
+// WEEK 3: STOCK TRANSFER MANAGEMENT
+// ==================================================
+
+enum TransferStatus {
+  DRAFT
+  DISPATCHED
+  RECEIVED
+}
+
+model StockTransfer {
+  id                Int            @id @default(autoincrement())
+  itemVariantId     Int
+  sourceSiteId      Int
+  destinationSiteId Int
+  quantity          Int
+  status            TransferStatus @default(DRAFT)
+  createdById       Int
+  createdAt         DateTime       @default(now()) @db.Timestamptz(3)
+  dispatchedAt      DateTime?      @db.Timestamptz(3)
+  receivedAt        DateTime?      @db.Timestamptz(3)
+
+  itemVariant       ItemVariant @relation(fields: [itemVariantId], references: [id])
+  sourceSite        Site        @relation("TransferSourceSite", fields: [sourceSiteId], references: [id])
+  destinationSite   Site        @relation("TransferDestinationSite", fields: [destinationSiteId], references: [id])
+  createdBy         User        @relation(fields: [createdById], references: [id])
+
+  @@index([status])
+  @@index([itemVariantId, status])
+  @@index([sourceSiteId])
+  @@index([destinationSiteId])
 }
