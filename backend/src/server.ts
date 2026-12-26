@@ -3,6 +3,12 @@ import { postgresPool } from "./config/postgres.js";
 import importRoutes from "./routes/import.routes.js";
 import stockMovementRoutes from "./routes/stock-movement.routes.js";
 import stockCountRoutes from "./routes/stock-count.routes.js";
+import receiptRoutes from "./routes/receipt.routes.js";
+
+// Week 3: Stock Transfer routes
+import stockTransferRoutes, {
+  stockRouter,
+} from "./routes/stock-transfer.routes.js";
 
 const app = express();
 const PORT = 5000;
@@ -12,6 +18,11 @@ app.use(express.json());
 app.use("/api/imports", importRoutes);
 app.use("/api/stock-movements", stockMovementRoutes);
 app.use("/api/stock-counts", stockCountRoutes);
+app.use("/api/v1/receipts", receiptRoutes);
+
+// Week 3: Stock Transfer routes
+app.use("/api/v1/transfers", stockTransferRoutes);
+app.use("/api/v1/stock", stockRouter);
 
 app.get("/", (req, res) => {
   res.send("Welcome to StockRoom Backend!");
