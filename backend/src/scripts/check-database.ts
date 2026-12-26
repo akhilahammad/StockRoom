@@ -19,7 +19,7 @@ console.log("[Runtime DB Target]", {
   passwordConfigured: Boolean(parsedUrl.password),
 });
   try {
-    await db.connect();
+    await db.$connect();
 
     console.log(
       "Prisma 8 PostgreSQL connection successful!"
@@ -28,8 +28,9 @@ console.log("[Runtime DB Target]", {
     console.error("Database connection failed:", error);
     process.exitCode = 1;
   } finally {
-    await db.close();
+    await db.$disconnect();
   }
 }
 
 main();
+
