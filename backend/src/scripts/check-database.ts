@@ -22,7 +22,7 @@ console.log("[Runtime DB Target]", {
     await db.$connect();
 
     console.log(
-      "Prisma 8 PostgreSQL connection successful!"
+      "Prisma PostgreSQL connection successful!"
     );
   } catch (error) {
     console.error("Database connection failed:", error);
