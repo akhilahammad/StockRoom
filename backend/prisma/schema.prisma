@@ -9,15 +9,17 @@ datasource db {
 }
 
 model User {
-  id              Int             @id @default(autoincrement())
-  name            String
-  email           String          @unique
-  password        String
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  id                  Int             @id @default(autoincrement())
+  name                String
+  email               String          @unique
+  password            String
+  createdAt           DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime        @updatedAt @db.Timestamptz(3)
 
-  importsUploaded ImportBatch[]
-  stockMovements  StockMovement[]
+  importsUploaded     ImportBatch[]
+  stockMovements      StockMovement[]
+  stockCountsCreated  StockCount[]    @relation("CountedBy")
+  stockCountsApproved StockCount[]    @relation("ApprovedBy")
 }
 
 model Company {
@@ -37,6 +39,7 @@ model ItemVariant {
   company        Company         @relation(fields: [companyId], references: [id])
 
   stockMovements StockMovement[]
+  stockCounts    StockCount[]
 
   @@unique([companyId, itemCode])
 }
@@ -58,6 +61,7 @@ model Site {
   locations      Location[]
 
   stockMovements StockMovement[]
+  stockCounts    StockCount[]
 
   @@index([companyId], map: "Site_companyId_idx_33acc5ed")
 }
@@ -148,4 +152,32 @@ model StockMovement {
 
   @@index([itemVariantId, siteId, createdAt])
   @@index([userId])
+}
+
+enum StockCountStatus {
+  PENDING
+  APPROVED
+  COMPLETED
+}
+
+model StockCount {
+  id              Int              @id @default(autoincrement())
+  itemVariantId   Int
+  siteId          Int
+  countedQuantity Int
+  systemQuantity  Int
+  difference      Int
+  status          StockCountStatus @default(PENDING)
+  countedById     Int
+  approvedById    Int?
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  approvedAt      DateTime?         @db.Timestamptz(3)
+
+  itemVariant     ItemVariant      @relation(fields: [itemVariantId], references: [id])
+  site            Site             @relation(fields: [siteId], references: [id])
+  countedBy       User             @relation("CountedBy", fields: [countedById], references: [id])
+  approvedBy      User?            @relation("ApprovedBy", fields: [approvedById], references: [id])
+
+  @@index([itemVariantId, siteId])
+  @@index([status])
 }

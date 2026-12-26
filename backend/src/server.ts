@@ -1,22 +1,22 @@
-
 import express from "express";
-import prisma from "./config/database.js";
+import { postgresPool } from "./config/postgres.js";
 import importRoutes from "./routes/import.routes.js";
 import stockMovementRoutes from "./routes/stock-movement.routes.js";
+import stockCountRoutes from "./routes/stock-count.routes.js";
 
 const app = express();
 const PORT = 5000;
 
 app.use(express.json());
+
 app.use("/api/imports", importRoutes);
 app.use("/api/stock-movements", stockMovementRoutes);
+app.use("/api/stock-counts", stockCountRoutes);
 
-// Welcome API
 app.get("/", (req, res) => {
   res.send("Welcome to StockRoom Backend!");
 });
 
-// Backend health check
 app.get("/health", (req, res) => {
   res.json({
     status: "OK",
@@ -24,12 +24,9 @@ app.get("/health", (req, res) => {
   });
 });
 
-// Database health check
 app.get("/health/database", async (req, res) => {
   try {
-    await prisma.query(
-      prisma.raw.sql`SELECT 1 AS result`.returnsRow({ result: "pg/int4@1" }).build()
-    );
+    await postgresPool.query("SELECT 1");
 
     res.json({
       status: "OK",
@@ -45,7 +42,6 @@ app.get("/health/database", async (req, res) => {
   }
 });
 
-// Start server
 app.listen(PORT, () => {
   console.log(`StockRoom backend running at http://localhost:${PORT}`);
 });
