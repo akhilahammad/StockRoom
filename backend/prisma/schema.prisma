@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -9,19 +8,21 @@ datasource db {
 }
 
 model User {
-  id              Int             @id @default(autoincrement())
-  name            String
-  email           String          @unique
-  password        String
-  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime        @updatedAt @db.Timestamptz(3)
+  id                  Int             @id @default(autoincrement())
+  name                String
+  email               String          @unique
+  password            String
+  createdAt           DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime        @updatedAt @db.Timestamptz(3)
 
-  importsUploaded ImportBatch[]
-  stockMovements  StockMovement[]
-  goodsReceipts   GoodsReceipt[]
+  importsUploaded     ImportBatch[]
+  stockMovements      StockMovement[]
+  stockCountsCreated  StockCount[]    @relation("CountedBy")
+  stockCountsApproved StockCount[]    @relation("ApprovedBy")
+  goodsReceipts       GoodsReceipt[]
 
   // Week 3: Stock Transfers
-  transfersCreated StockTransfer[]
+  transfersCreated    StockTransfer[]
 }
 
 model Company {
@@ -54,19 +55,20 @@ enum SerialUnitState {
 }
 
 model ItemVariant {
-  id             Int             @id @default(autoincrement())
-  itemCode       String
-  name           String
-  category       ItemCategory
-  companyId      Int
-  company        Company         @relation(fields: [companyId], references: [id])
+  id                 Int                 @id @default(autoincrement())
+  itemCode           String
+  name               String
+  category           ItemCategory
+  companyId          Int
+  company            Company             @relation(fields: [companyId], references: [id])
 
-  stockMovements StockMovement[]
+  stockMovements     StockMovement[]
+  stockCounts        StockCount[]
   purchaseOrderLines PurchaseOrderLine[]
-  serialUnits SerialUnit[]
+  serialUnits        SerialUnit[]
 
   // Week 3: Stock Transfers
-  transfers StockTransfer[]
+  transfers          StockTransfer[]
 
   @@unique([companyId, itemCode])
 }
@@ -87,9 +89,10 @@ model Site {
   company        Company         @relation(fields: [companyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   locations      Location[]
 
-  stockMovements StockMovement[]
-  purchaseOrders PurchaseOrder[]
-  serialUnits SerialUnit[]
+  stockMovements    StockMovement[]
+  stockCounts       StockCount[]
+  purchaseOrders    PurchaseOrder[]
+  serialUnits       SerialUnit[]
 
   // Week 3: Stock Transfers
   transfersSent     StockTransfer[] @relation("TransferSourceSite")
@@ -99,10 +102,10 @@ model Site {
 }
 
 model Location {
-  id     Int    @id @default(autoincrement())
-  name   String
-  siteId Int
-  site   Site   @relation(fields: [siteId], references: [id])
+  id         Int         @id @default(autoincrement())
+  name       String
+  siteId     Int
+  site       Site        @relation(fields: [siteId], references: [id])
   serialUnits SerialUnit[]
 }
 
@@ -134,8 +137,8 @@ model ImportBatch {
   status           ImportBatchStatus @default(QUEUED)
   totalRows        Int               @default(0)
   loadedRows       Int               @default(0)
-  correctedRows   Int               @default(0)
-  skippedRows     Int               @default(0)
+  correctedRows    Int               @default(0)
+  skippedRows      Int               @default(0)
   rows             ImportRow[]
   createdAt        DateTime          @default(now()) @db.Timestamptz(3)
   completedAt      DateTime?         @db.Timestamptz(3)
@@ -170,22 +173,22 @@ enum MovementType {
 }
 
 model StockMovement {
-  id            Int          @id @default(autoincrement())
-  itemVariantId Int
-  siteId        Int
-  userId        Int
+  id                Int              @id @default(autoincrement())
+  itemVariantId     Int
+  siteId            Int
+  userId            Int
   goodsReceiptLineId Int?
-  serialUnitId        Int?
-  quantity      Int
-  type          MovementType
-  reason        String
-  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+  serialUnitId      Int?
+  quantity          Int
+  type              MovementType
+  reason            String
+  createdAt         DateTime         @default(now()) @db.Timestamptz(3)
 
-  itemVariant   ItemVariant  @relation(fields: [itemVariantId], references: [id])
-  site          Site         @relation(fields: [siteId], references: [id])
-  user          User         @relation(fields: [userId], references: [id])
-  goodsReceiptLine GoodsReceiptLine? @relation(fields: [goodsReceiptLineId], references: [id])
-  serialUnit       SerialUnit?       @relation(fields: [serialUnitId], references: [id])
+  itemVariant       ItemVariant      @relation(fields: [itemVariantId], references: [id])
+  site              Site             @relation(fields: [siteId], references: [id])
+  user              User             @relation(fields: [userId], references: [id])
+  goodsReceiptLine  GoodsReceiptLine? @relation(fields: [goodsReceiptLineId], references: [id])
+  serialUnit        SerialUnit?      @relation(fields: [serialUnitId], references: [id])
 
   @@index([itemVariantId, siteId, createdAt])
   @@index([userId])
@@ -200,16 +203,16 @@ enum PurchaseOrderStatus {
 }
 
 model PurchaseOrder {
-  id           Int                @id @default(autoincrement())
+  id           Int                 @id @default(autoincrement())
   companyId    Int
   siteId       Int
   supplierName String
   status       PurchaseOrderStatus @default(OPEN)
-  createdAt    DateTime           @default(now()) @db.Timestamptz(3)
-  company   Company           @relation(fields: [companyId], references: [id])
-  site      Site              @relation(fields: [siteId], references: [id])
-  lines     PurchaseOrderLine[]
-  receipts  GoodsReceipt[]
+  createdAt    DateTime            @default(now()) @db.Timestamptz(3)
+  company      Company             @relation(fields: [companyId], references: [id])
+  site         Site                @relation(fields: [siteId], references: [id])
+  lines        PurchaseOrderLine[]
+  receipts     GoodsReceipt[]
 }
 
 model PurchaseOrderLine {
@@ -218,20 +221,23 @@ model PurchaseOrderLine {
   itemVariantId    Int
   orderedQuantity  Int
   receivedQuantity Int @default(0)
-  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
-  itemVariant   ItemVariant    @relation(fields: [itemVariantId], references: [id])
+
+  purchaseOrder    PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  itemVariant      ItemVariant   @relation(fields: [itemVariantId], references: [id])
+  goodsReceiptLines GoodsReceiptLine[]
 }
 
 model GoodsReceipt {
-  id             Int      @id @default(autoincrement())
-  companyId      Int
+  id              Int      @id @default(autoincrement())
+  companyId       Int
   purchaseOrderId Int
-  receivedById   Int
-  receivedAt     DateTime @default(now()) @db.Timestamptz(3)
-  company Company @relation(fields: [companyId], references: [id])
-  purchaseOrder PurchaseOrder     @relation(fields: [purchaseOrderId], references: [id])
-  receivedBy    User              @relation(fields: [receivedById], references: [id])
-  lines         GoodsReceiptLine[]
+  receivedById    Int
+  receivedAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  company         Company       @relation(fields: [companyId], references: [id])
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  receivedBy      User          @relation(fields: [receivedById], references: [id])
+  lines           GoodsReceiptLine[]
 }
 
 model GoodsReceiptLine {
@@ -239,29 +245,30 @@ model GoodsReceiptLine {
   goodsReceiptId      Int
   purchaseOrderLineId Int
   receivedQuantity    Int
+
   goodsReceipt      GoodsReceipt      @relation(fields: [goodsReceiptId], references: [id])
   purchaseOrderLine PurchaseOrderLine @relation(fields: [purchaseOrderLineId], references: [id])
-  serialUnits SerialUnit[]
-  stockMovements StockMovement[]
+  serialUnits       SerialUnit[]
+  stockMovements    StockMovement[]
 }
 
 model SerialUnit {
-  id            Int             @id @default(autoincrement())
-  companyId     Int
-  itemVariantId Int
+  id                Int             @id @default(autoincrement())
+  companyId         Int
+  itemVariantId     Int
   goodsReceiptLineId Int
-  goodsReceiptLine   GoodsReceiptLine @relation(fields: [goodsReceiptLineId], references: [id])
-  serialNumber  String?
-  state         SerialUnitState @default(TO_BE_CAPTURED)
-  siteId        Int
-  locationId    Int?
-  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+  goodsReceiptLine  GoodsReceiptLine @relation(fields: [goodsReceiptLineId], references: [id])
+  serialNumber      String?
+  state             SerialUnitState @default(TO_BE_CAPTURED)
+  siteId            Int
+  locationId        Int?
+  createdAt         DateTime        @default(now()) @db.Timestamptz(3)
 
-  company     Company     @relation(fields: [companyId], references: [id])
-  itemVariant ItemVariant @relation(fields: [itemVariantId], references: [id])
-  site        Site        @relation(fields: [siteId], references: [id])
-  location    Location?   @relation(fields: [locationId], references: [id])
-  stockMovements StockMovement[]
+  company           Company         @relation(fields: [companyId], references: [id])
+  itemVariant       ItemVariant     @relation(fields: [itemVariantId], references: [id])
+  site              Site            @relation(fields: [siteId], references: [id])
+  location          Location?       @relation(fields: [locationId], references: [id])
+  stockMovements    StockMovement[]
 
   @@unique([companyId, serialNumber])
 }
@@ -285,8 +292,8 @@ model StockTransfer {
   status            TransferStatus @default(DRAFT)
   createdById       Int
   createdAt         DateTime       @default(now()) @db.Timestamptz(3)
-  dispatchedAt      DateTime?      @db.Timestamptz(3)
-  receivedAt        DateTime?      @db.Timestamptz(3)
+  dispatchedAt      DateTime?
+  receivedAt        DateTime?
 
   itemVariant       ItemVariant @relation(fields: [itemVariantId], references: [id])
   sourceSite        Site        @relation("TransferSourceSite", fields: [sourceSiteId], references: [id])
@@ -297,4 +304,32 @@ model StockTransfer {
   @@index([itemVariantId, status])
   @@index([sourceSiteId])
   @@index([destinationSiteId])
+}
+
+enum StockCountStatus {
+  PENDING
+  APPROVED
+  COMPLETED
+}
+
+model StockCount {
+  id              Int              @id @default(autoincrement())
+  itemVariantId   Int
+  siteId          Int
+  countedQuantity Int
+  systemQuantity  Int
+  difference      Int
+  status          StockCountStatus @default(PENDING)
+  countedById     Int
+  approvedById    Int?
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  approvedAt      DateTime?        @db.Timestamptz(3)
+
+  itemVariant     ItemVariant      @relation(fields: [itemVariantId], references: [id])
+  site            Site             @relation(fields: [siteId], references: [id])
+  countedBy       User             @relation("CountedBy", fields: [countedById], references: [id])
+  approvedBy      User?            @relation("ApprovedBy", fields: [approvedById], references: [id])
+
+  @@index([itemVariantId, siteId])
+  @@index([status])
 }

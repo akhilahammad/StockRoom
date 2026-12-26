@@ -1,14 +1,21 @@
+
 import { db } from "../prisma/db.js";
 
 async function main() {
   try {
-    const users = await db.orm.public.User
-      .select("id", "name")
-      .all();
+    const users = await db.user.findMany({
+      select: {
+        id: true,
+        name: true,
+      },
+    });
 
-    const companies = await db.orm.public.Company
-      .select("id", "name")
-      .all();
+    const companies = await db.company.findMany({
+      select: {
+        id: true,
+        name: true,
+      },
+    });
 
     console.log("\nExisting Users:");
     console.table(users);
@@ -20,7 +27,7 @@ async function main() {
     console.error("Database lookup failed:", error);
     process.exitCode = 1;
   } finally {
-    await db.close();
+    await db.$disconnect();
   }
 }
 

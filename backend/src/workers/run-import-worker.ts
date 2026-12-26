@@ -14,7 +14,7 @@ async function shutdown(signal: string) {
 
   try {
     await importWorker.close();
-    await db.close();
+    await db.$disconnect();
 
     console.log("Worker and database connections closed.");
   } catch (error) {
@@ -41,10 +41,11 @@ async function main() {
     console.error("Worker startup failed:", error);
 
     await importWorker.close();
-    await db.close();
+    await db.$disconnect();
 
     process.exitCode = 1;
   }
 }
 
 void main();
+

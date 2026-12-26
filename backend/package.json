@@ -16,11 +16,6 @@
   "dependencies": {
     "@andreeewill/exceljs": "^6.0.2",
     "@prisma/client": "^6.19.3",
-    "@prisma/orm-family-sql": "^8.0.0-rc.28",
-    "@prisma/orm-framework": "^8.0.0-rc.28",
-    "@prisma/orm-postgres": "^8.0.0-rc.28",
-    "@prisma/orm-target-postgres": "^8.0.0-rc.28",
-    "@prisma/orm-toolchain": "^8.0.0-rc.28",
     "@types/pg": "^8.23.1",
     "bullmq": "^6.7.15",
     "docker": "^1.0.0",
@@ -35,7 +30,7 @@
     "@types/express": "^5.0.6",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.11",
-    "prisma": "8.0.0-rc.43",
+    "prisma": "^6.19.3",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
