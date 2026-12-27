@@ -1,6 +1,7 @@
 
 import { Router } from "express";
 import { postgresPool } from "../config/postgres.js";
+import { io } from "../server.js";
 
 const router = Router();
 
@@ -173,6 +174,8 @@ router.post("/", async (req, res) => {
 
     await client.query("COMMIT");
     transactionStarted = false;
+
+    io.emit("stock-updated", { itemVariantId: itemId, siteId: locationId, currentQuantity });
 
     return res.status(201).json({
       message: "Stock movement recorded successfully.",

@@ -1,4 +1,7 @@
+
 import express from "express";
+import { createServer } from "node:http";
+import { Server } from "socket.io";
 import { postgresPool } from "./config/postgres.js";
 import importRoutes from "./routes/import.routes.js";
 import stockMovementRoutes from "./routes/stock-movement.routes.js";
@@ -11,6 +14,19 @@ import stockTransferRoutes, {
 } from "./routes/stock-transfer.routes.js";
 
 const app = express();
+const httpServer = createServer(app);
+
+export const io = new Server(httpServer, {
+  cors: {
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST"],
+  },
+});
+
+io.on("connection", (socket) => {
+  console.log("Socket.io client connected:", socket.id);
+});
+
 const PORT = 5000;
 
 app.use(express.json());
@@ -53,6 +69,6 @@ app.get("/health/database", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+httpServer.listen(PORT, () => {
   console.log(`StockRoom backend running at http://localhost:${PORT}`);
 });
